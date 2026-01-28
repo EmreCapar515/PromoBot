@@ -1,8 +1,8 @@
 #include <AccelStepper.h>
 
-const char* SSID = "Capar";
-const char* PASSWORD = "15691569Em*";
-const char* SERVER_IP = "10.34.163.25";
+const char* SSID = "YOUR_SSID";
+const char* PASSWORD = "YOUR_PASSWORD";
+const char* SERVER_IP = "PC_IP";
 const uint16_t SERVER_PORT = 8080;
 
 bool IsConnected = false;
