@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PromoBot App</title>
+    <style>
+        :root {
+            --radius: 12px;
+            --card-pad: 20px;
+
+            --bg-a: #ffffff;
+            --bg-b: #f3f6fa;
+            --bg-c: #e7edf5;
+            --panel: #ffffff;
+            --text-color: #0f0f0f;
+            --muted: #606b7a;
+            --accent: #2f6df6;
+            --accent-2: #ff9f1a;
+            --glass: rgba(0, 16, 32, 0.06);
+            --dpad-color: #000;
+            --dpad-hover: #2f6df6;
+            --dpad-disabled: rgba(0, 0, 0, 0.2);
+            --slider-bg: linear-gradient(145deg, #ffffff, #f1f4f9);
+            --slider-text: #1e2430;
+            --slider-muted: #6b7280;
+            --slider-track: #d0d7e2;
+        }
+
+        [data-theme="dark"] {
+            --bg-a: #0d1117;
+            --bg-b: #172233;
+            --bg-c: #243247;
+            --panel: #151515;
+            --text-color: #e8ecf0;
+            --muted: #9aa6b2;
+            --accent: #4a86ff;
+            --accent-2: #ffb54a;
+            --glass: rgba(255, 255, 255, 0.06);
+            --dpad-color: #fff;
+            --dpad-hover: #4a86ff;
+            --dpad-disabled: rgba(255, 255, 255, 0.22);
+            --slider-bg: linear-gradient(145deg, #1c2636, #141c28);
+            --slider-text: #e9eef7;
+            --slider-muted: #aab4c8;
+            --slider-track: #2a3550;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Arial;
+            color: var(--text-color);
+            overflow: hidden;
+            background: linear-gradient(90deg, var(--bg-a), var(--bg-b), var(--bg-c));
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app {
+            height: 100vh;
+            display: flex;
+        }
+
+
+        .nav {
+            width: 260px;
+            background: var(--panel);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 24px;
+            box-sizing: border-box;
+            box-shadow: 2px 0 18px rgba(0, 0, 0, 0.6);
+            border-radius: 0 12px 12px 0;
+            box-shadow: 2px 0 18px rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: width 0.25s ease;
+        }
+
+        .nav.collapsed {
+            width: 72px;
+            padding: 24px 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--glass);
+            transition: padding 0.25s ease;
+        }
+
+        .logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent), #0047c2);
+            font-size: 20px;
+            font-weight: bold;
+            transition: opacity 0.2s ease;
+        }
+
+        .nav.collapsed .logo {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .brand h1,
+        .brand p {
+            transition: opacity 0.2s ease;
+        }
+
+        .nav.collapsed .brand h1,
+        .nav.collapsed .brand p {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav .btn {
+            background: transparent;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: none;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav.collapsed .btn {
+            justify-content: center;
+        }
+
+        .nav.collapsed .btn span {
+            display: none;
+        }
+
+        .btn:hover {
+            background: var(--glass);
+        }
+
+        .btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 18px rgba(58, 122, 254, 0.3);
+        }
+
+        .nav-footer {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            padding: 6px 10px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: left;
+            transition: opacity 0.2s ease;
+        }
+
+        .nav.collapsed .nav-footer {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            top: 31px;
+            right: 10px;
+            background: var(--glass);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px 8px;
+            transition: background 0.2s, transform 0.2s, left 0.25s ease, right 0.25s ease;
+            z-index: 10;
+        }
+
+        .nav.collapsed .toggle-btn {
+            right: auto;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .toggle-btn:hover {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .toggle-btn:active {
+            transform: scale(0.98);
+        }
+
+        .main {
+            flex: 1;
+            padding: 28px;
+            display: grid;
+            place-items: center;
+            gap: 18px;
+        }
+
+
+        .card {
+            background: var(--glass);
+            border-radius: var(--radius);
+            padding: var(--card-pad);
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            text-align: center;
+            width: 100%;
+            max-width: 880px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: var(--accent);
+            border: none;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .status-panel {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .status-block {
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #2e6df5;
+        }
+
+        .circle-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            color: white;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .circle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .floating-settings {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .extra-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            transform: scale(.8);
+            pointer-events: none;
+            transition: .3s;
+        }
+
+        .floating-settings.active .extra-btns {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        .centered {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .control-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+            justify-content: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .sliders {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            justify-self: start;
+        }
+
+        .slider-card {
+            background: var(--slider-bg);
+            border-radius: 14px;
+            padding: 16px 18px;
+            color: var(--slider-text);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .slider-header {
+            display: flex;
+            color: var(--slider-text);
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .slider-icon {
+            font-size: 18px;
+            opacity: 0.85;
+        }
+
+        .slider-title {
+            flex: 1;
+            color: var(--slider-text);
+            margin-left: 8px;
+        }
+
+        .slider-badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .slider-card input[type="range"] {
+            background: linear-gradient(90deg,
+                    var(--accent),
+                    var(--slider-track));
+        }
+
+        .slider-card input[type="range"]::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 10px rgba(74, 134, 255, 0.6);
+        }
+
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .slider-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--accent-2);
+        }
+
+        .dpad-wrapper {
+            display: flex;
+            justify-self: end;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: 80px 80px 80px;
+            grid-template-rows: 80px 80px 80px;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dpad-btn {
+            width: 70px;
+            height: 70px;
+            font-size: 28px;
+            background-color: var(--dpad-color);
+            color: var(--accent-2);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        .dpad-btn:hover {
+            background-color: var(--dpad-hover);
+            transform: scale(1.1);
+        }
+
+        .dpad-btn:active {
+            transform: scale(0.95);
+        }
+
+        .dpad-btn:disabled {
+            background-color: var(--dpad-disabled);
+            cursor: default;
+        }
+
+        .dpad .up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .dpad .left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .dpad .center {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .dpad .right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .dpad .down {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        .clear-btn {
+            background: var(--accent-2);
+            color: var(--text-color);
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .path-panel {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            /* left fixed, right flexible */
+            gap: 50px;
+            margin-top: 25px;
+            align-items: flex-start;
+        }
+
+        /* Left side */
+        .path-left {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            background: var(--glass);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .path-left label {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .path-left select,
+        .path-left input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--glass);
+            font-size: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Right side */
+        .path-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .path-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-start;
+        }
+
+        .path-actions button {
+            flex: 1;
+        }
+
+        .path-history {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid var(--glass);
+            border-radius: 10px;
+            padding: 12px;
+            background: var(--panel);
+            max-height: 190px;
+        }
+
+        .path-history .cmd {
+            background: var(--accent);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .events-wrapper {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--glass);
+            border-radius: 8px;
+            background: var(--panel);
+        }
+
+        #event-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #event-table th,
+        #event-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--glass);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        #event-table thead th {
+            position: sticky;
+            top: 0;
+            background: var(--panel);
+            z-index: 2;
+        }
+
+        #event-table td.importance-high {
+            color: var(--text-color);
+            background: #d32f2f;
+            font-weight: 700;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        #event-table td.importance-medium {
+            color: var(--text-color);
+            background: #fbc02d;
+            font-weight: 600;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        #event-table td.importance-low {
+            color: var(--text-color);
+            background: #388e3c;
+            font-weight: 600;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .global-stop-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            /* rounded square for stronger presence */
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: var(--text-color);
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.15);
+            transition: transform 0.2s ease, background 0.25s ease;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .global-stop-btn:hover {
+            background: linear-gradient(135deg, #b71c1c, #8a0f0f);
+            transform: scale(1.08);
+        }
+
+        .global-stop-btn:active {
+            transform: scale(0.95);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.18);
+        }
+
+        #notification-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            pointer-events: none;
+            /* clicks pass through */
+        }
+
+        .notification {
+            background: var(--text-color);
+            color: var(--panel);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            font-size: 15px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: slideDown 0.4s forwards, fadeOut 0.5s ease 3s forwards;
+            min-width: 220px;
+            text-align: center;
+        }
+
+        @keyframes slideDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        .connection.off {
+            background: linear-gradient(90deg, #960505, #960505)
+        }
+
+        .connection.on {
+            background: linear-gradient(90deg, #0ea05e, #078a49)
+        }
+
+        .action.running {
+            background: linear-gradient(90deg, #0ea05e, #078a49);
+            /* yeşil kutu */
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+
+        .action.stopped {
+            background: linear-gradient(90deg, #d32f2f, #b71c1c);
+            /* kırmızı kutu */
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+
+        .action.unknown {
+            background: linear-gradient(90deg, #d32f2f, #b71c1c);
+            /* kırmızı kutu */
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+    <div id="notification-container"></div>
+    <div class="app">
+        <aside class="nav" id="sidebar">
+            <button class="toggle-btn" aria-label="Toggle sidebar" onclick="toggleNav()">⏪</button>
+
+            <div class="brand">
+                <div class="logo">🤖</div>
+                <div>
+                    <h1 style="margin:0;font-size:18px;">PromoBot</h1>
+                    <p style="margin:0;font-size:12px;color:var(--muted);">Control Panel</p>
+                </div>
+            </div>
+
+            <button class="btn active" id="nav-status" onclick="show('status')">📊 <span>Status</span></button>
+            <button class="btn" id="nav-manual" onclick="show('manual')">🎮 <span>Manual</span></button>
+            <button class="btn" id="nav-path" onclick="show('path')">🗺️ <span>Path Registry</span></button>
+            <button class="btn" id="nav-events" onclick="show('events')">📡 <span>Events</span></button>
+            <div class="nav-footer">
+                📅 <span id="date">--</span><br>
+                🕒 Local Time: <span id="clock">--:--</span>
+            </div>
+        </aside>
+
+        <main class="main">
+            <section id="page-status" class="card">
+                <div class="status-panel" style="display:flex;flex-direction:column;align-items:center;gap:24px;">
+
+                    <!-- Connection Badge -->
+                    <div id="status-connection" class="badge connection off"
+                        style="font-size:18px;padding:10px 20px;border-radius:14px;">Offline</div>
+
+                    <!-- Battery + Action Grid -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;width:100%;max-width:600px;">
+
+                        <!-- Battery Block -->
+                        <div class="status-block" style="background:var(--panel);padding:16px;border-radius:12px;
+                 box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <span style="font-size:18px;font-weight:600;">🔋 Battery</span>
+                                <span id="battery-text"
+                                    style="font-weight:700;color:var(--accent);font-size:16px;">0%</span>
+                            </div>
+                            <div id="battery-container" style="width:100%;height:24px;border-radius:12px;
+                     background:var(--glass);overflow:hidden;">
+                                <div id="battery-level" style="height:100%;width:0%;
+                         background:linear-gradient(90deg,#d32f2f,#b71c1c);transition:width 0.3s ease;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Action Block -->
+                        <div class="status-block" style="background:var(--panel);padding:16px;border-radius:12px;
+                 box-shadow:0 4px 12px rgba(0,0,0,0.2);text-align:center;">
+                            <div style="margin-bottom:10px;font-size:18px;font-weight:600;">⚙️ Action</div>
+                            <div id="rover-action" class="badge action unknown">Unknown</div>
+                        </div>
+                    </div>
+
+                    <!-- Refresh Button -->
+                    <button onclick="sendStatus()" style="margin-top:20px;">🔄 Refresh</button>
+                </div>
+            </section>
+
+            <section id="page-manual" class="card" style="display:none;">
+                <h2>🎮 Manual Control</h2>
+
+                <div class="control-panel" style="display:flex;gap:60px;align-items:center;justify-content:center;">
+
+
+                    <!-- D-Pad -->
+                    <div class="dpad-wrapper">
+                        <div class="dpad">
+                            <button class="dpad-btn up" data-action="Forward">⮝</button>
+                            <button class="dpad-btn left" data-action="Left">⮜</button>
+                            <button class="dpad-btn center" disabled></button>
+                            <button class="dpad-btn right" data-action="Right">⮞</button>
+                            <button class="dpad-btn down" data-action="Backward">⮟</button>
+                        </div>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="sliders">
+                        <div class="slider-card">
+                            <div class="slider-header">
+                                <span class="slider-icon">📏</span>
+                                <span class="slider-title">Distance</span>
+                                <span id="distance-value" class="slider-badge">0 cm</span>
+                            </div>
+
+                            <input type="range" id="distance-slider" min="0" max="5" step="1" value="0"
+                                oninput="updateDistanceDisplay(this.value)">
+                        </div>
+
+                        <div class="slider-card">
+                            <div class="slider-header">
+                                <span class="slider-icon">🧭</span>
+                                <span class="slider-title">Angle</span>
+                                <span id="angle-value" class="slider-badge">0°</span>
+                            </div>
+
+                            <input type="range" id="angle-slider" min="0" max="180" step="1" value="0"
+                                oninput="document.getElementById('angle-value').textContent = this.value + '°'">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-path" class="card" style="display:none;">
+                <h2>🗺️ Path Registry</h2>
+                <div class="path-panel">
+                    <!-- Left side: movement selection -->
+                    <div class="path-left">
+                        <label for="movement-type">Movement Type</label>
+                        <select id="movement-type" onchange="updateInputLabel()">
+                            <option value="forward">Forward</option>
+                            <option value="backward">Backward</option>
+                            <option value="rotate_cw">Rotate CW</option>
+                            <option value="rotate_ccw">Rotate CCW</option>
+                        </select>
+
+                        <label id="value-label" for="movement-value">Distance (cm)</label>
+                        <input type="number" id="movement-value" min="0" placeholder="Enter value">
+
+                        <button onclick="saveMovement()">💾 Save</button>
+                    </div>
+
+                    <!-- Right side: upload + clear + history -->
+                    <div class="path-right">
+                        <div class="path-actions">
+                            <button onclick="uploadPath()">⬆️ Upload Path</button>
+                            <button class="clear-btn" onclick="clearSaved()">🗑️ Clear</button>
+                        </div>
+                        <div id="path-history" class="path-history"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-events" class="card" style="display:none;">
+                <h2>📡 Events</h2>
+                <div class="centered">
+                    <button onclick="loadEvents()">🔄 Refresh</button>
+                    <div class="events-wrapper">
+                        <table id="event-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Importance</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="floating-settings">
+        <button id="settings-btn" class="circle-btn">⚙️</button>
+        <div class="extra-btns">
+            <button id="fullscreen-btn" class="circle-btn">⛶</button>
+            <button id="theme-btn" class="circle-btn">🌙</button>
+        </div>
+    </div>
+
+    <button id="global-stop-btn" class="global-stop-btn">STOP</button>
+
+    <script>
+        const pages = ['status', 'manual', 'path', 'events'];
+        function show(p) { pages.forEach(x => { document.getElementById('page-' + x).style.display = (x === p ? 'block' : 'none'); document.getElementById('nav-' + x).classList.toggle('active', x === p); }); }
+        function loadEvents() { alert('Loaded'); }
+        function toggleNav() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = sidebar.querySelector('.toggle-btn');
+            const collapsed = sidebar.classList.toggle('collapsed');
+            toggleBtn.textContent = collapsed ? "⏩" : "⏪";
+        }
+
+        async function send(action, value = null) {
+            try {
+                const res = await fetch('/cmd', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: action, value: value })
+                });
+                const j = await res.json();
+                document.getElementById('rover-action').innerText = j.result;
+
+                // Show notification only for non-movement commands
+                if (!["Forward", "Backward", "Left", "Right", "Stop"].includes(action)) {
+                    showNotification(`Command sent: ${action}${value ? " (" + value + ")" : ""}`);
+                }
+            } catch (e) {
+                document.getElementById('rover-action').innerText = 'Error';
+                showNotification("Error sending command.");
+            }
+        }
+
+        async function sendStatus() {
+            const badge = document.getElementById("status-connection");
+            const battery = document.getElementById("battery-level");
+            const batteryText = document.getElementById("battery-text");
+            try {
+                const res = await fetch("/status");
+                const j = await res.json();
+
+                const msg = j.message; // Örn: "B-75&A-R"
+                const parts = msg.split("&");
+                const batteryPart = parts[0].split("-")[1]; // X
+                const actionPart = parts[1].split("-")[1];  // Y
+
+                const batteryValue = parseInt(batteryPart);
+                const actionValue = actionPart === "R" ? "Running" : "Stopped";
+
+                // Connection status
+                if (batteryValue > 0) {
+                    // Online
+                    badge.textContent = "Online";
+                    badge.classList.remove("off");
+                    badge.classList.add("on");
+
+                    // Action durumunu güncelle
+                    const actionEl = document.getElementById("rover-action");
+                    if (actionPart === "R") {
+                        actionEl.textContent = "Running";
+                        actionEl.className = "badge action running";
+                    } else {
+                        actionEl.textContent = "Stopped";
+                        actionEl.className = "badge action stopped";
+                    }
+                } else {
+                    // Offline
+                    badge.textContent = "Offline";
+                    badge.classList.remove("on");
+                    badge.classList.add("off");
+
+                    // Action Unknown
+                    const actionEl = document.getElementById("rover-action");
+                    actionEl.textContent = "Unknown";
+                    actionEl.className = "badge action unknown";
+                }
+
+                // Battery indicator + text
+                battery.style.width = batteryValue + "%";
+                batteryText.textContent = batteryValue + "%";
+                if (batteryValue < 20) {
+                    battery.style.background = "linear-gradient(90deg,#d32f2f,#b71c1c)";
+                } else if (batteryValue < 50) {
+                    battery.style.background = "linear-gradient(90deg,#fbc02d,#f57c00)";
+                } else {
+                    battery.style.background = "linear-gradient(90deg,#0ea05e,#078a49)";
+                }
+
+                // Action update
+                document.getElementById("rover-action").innerText = actionValue;
+
+            } catch (e) {
+                badge.textContent = "Offline";
+                badge.classList.remove("on");
+                badge.classList.add("off");
+                badge.style.background = "linear-gradient(90deg,#d32f2f,#b71c1c)";
+                batteryText.textContent = "0%";
+                battery.style.width = "0%";
+            }
+        }
+
+        const distanceSteps = [0, 5, 10, 25, 50, 100];
+
+        function updateDistanceDisplay(index) {
+            const value = distanceSteps[parseInt(index, 10)];
+            document.getElementById("distance-value").textContent = value;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateDistanceDisplay(document.getElementById("distance-slider").value);
+        });
+
+        function attachDpadEvents() {
+            const buttons = document.querySelectorAll(".dpad-btn");
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const action = btn.dataset.action;
+                    let value = 0;
+
+                    if (action === "Forward" || action === "Backward") {
+                        const idx = parseInt(document.getElementById("distance-slider").value, 10);
+                        value = distanceSteps[idx]; // mapped distance
+                    } else if (action === "Left" || action === "Right") {
+                        value = parseInt(document.getElementById("angle-slider").value, 10);
+                    }
+
+                    let prefix = "";
+                    switch (action) {
+                        case "Forward": prefix = "F"; break;
+                        case "Backward": prefix = "B"; break;
+                        case "Left": prefix = "L"; break;
+                        case "Right": prefix = "R"; break;
+                    }
+
+                    const command = `${prefix}-${value}`;
+                    sendCommandToArduino(command);
+                });
+            });
+        }
+
+        function sendCommandToArduino(cmd) {
+            fetch("/cmd", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: cmd })
+            }).then(res => res.json())
+                .then(j => showNotification(`Sent: ${cmd}`))
+                .catch(() => showNotification("Error sending command."));
+        }
+
+        document.addEventListener("DOMContentLoaded", attachDpadEvents);
+
+        function updateInputLabel() {
+            const type = document.getElementById("movement-type").value;
+            const label = document.getElementById("value-label");
+            if (type === "forward" || type === "backward") {
+                label.textContent = "Distance (cm)";
+                document.getElementById("movement-value").placeholder = "Enter distance in cm";
+            } else {
+                label.textContent = "Angle (0-360°)";
+                document.getElementById("movement-value").placeholder = "Enter angle";
+            }
+        }
+
+        let savedMovements = [];
+
+        function saveMovement() {
+            const type = document.getElementById("movement-type").value;
+            const value = parseInt(document.getElementById("movement-value").value);
+            if (!value) return;
+
+            savedMovements.push({ type, value });
+
+            const history = document.getElementById("path-history");
+            const div = document.createElement("div");
+            div.className = "cmd";
+            div.textContent = type + " " + value;
+            history.appendChild(div);
+        }
+
+        function clearSaved() {
+            savedMovements = [];
+            document.getElementById("path-history").innerHTML = "";
+        }
+
+        async function uploadPath() {
+            try {
+                const res = await fetch("/upload_path", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ movements: savedMovements })
+                });
+                const j = await res.json();
+
+                showNotification(j.message, j.status === "ok");
+            } catch (err) {
+                showNotification("Upload failed: " + err, false);
+            }
+        }
+
+        function showNotification(msg, success) {
+            const container = document.getElementById("notification-container");
+            const note = document.createElement("div");
+            note.className = "notification";
+            note.style.background = success ? "#0ea05e" : "#d32f2f";
+            note.textContent = msg;
+            container.appendChild(note);
+            setTimeout(() => note.remove(), 4000);
+        }
+
+        function addEvent(date, time, importance, name, description) {
+            const tbody = document.querySelector("#event-table tbody");
+            const row = document.createElement("tr");
+
+            const importanceCell = document.createElement("td");
+            importanceCell.textContent = importance;
+            if (importance.toLowerCase() === "high") {
+                importanceCell.className = "importance-high";
+            } else if (importance.toLowerCase() === "medium") {
+                importanceCell.className = "importance-medium";
+            } else {
+                importanceCell.className = "importance-low";
+            }
+
+            row.innerHTML = `
+        <td>${date}</td>
+        <td>${time}</td>
+    `;
+            row.appendChild(importanceCell);
+            row.innerHTML += `
+        <td>${name}</td>
+        <td>${description}</td>
+    `;
+
+            tbody.appendChild(row);
+        }
+
+        // Example events to demonstrate
+        const demoEvents = [
+            {
+                date: "2025-11-21",
+                time: "14:05",
+                importance: "High",
+                name: "Obstacle Detected",
+                description: "Rover stopped due to obstacle in path."
+            },
+            {
+                date: "2025-11-21",
+                time: "14:15",
+                importance: "Medium",
+                name: "Battery Check",
+                description: "Battery level dropped to 45%."
+            },
+            {
+                date: "2025-11-21",
+                time: "14:30",
+                importance: "Low",
+                name: "Routine Log",
+                description: "Completed scheduled patrol route successfully."
+            },
+            {
+                date: "2025-11-21",
+                time: "15:00",
+                importance: "High",
+                name: "Connection Lost",
+                description: "Rover disconnected from control panel for 2 minutes."
+            },
+            {
+                date: "2025-11-21",
+                time: "15:20",
+                importance: "Medium",
+                name: "Temperature Alert",
+                description: "Internal temperature reached 65°C, cooling system activated."
+            },
+
+            // ➕ 5 more events
+            {
+                date: "2025-11-21",
+                time: "15:45",
+                importance: "Low",
+                name: "Path Uploaded",
+                description: "New path sequence uploaded successfully."
+            },
+            {
+                date: "2025-11-21",
+                time: "16:00",
+                importance: "High",
+                name: "Emergency Stop",
+                description: "Manual override triggered by operator."
+            },
+            {
+                date: "2025-11-21",
+                time: "16:20",
+                importance: "Medium",
+                name: "Sensor Calibration",
+                description: "Gyroscope recalibrated to improve accuracy."
+            },
+            {
+                date: "2025-11-21",
+                time: "16:40",
+                importance: "Low",
+                name: "Routine Check",
+                description: "All systems nominal during scheduled inspection."
+            },
+            {
+                date: "2025-11-21",
+                time: "17:00",
+                importance: "High",
+                name: "Critical Error",
+                description: "Motor controller reported overheating issue."
+            }
+        ];
+
+        function renderEvents(events) {
+            const tbody = document.querySelector("#event-table tbody");
+            tbody.innerHTML = ""; // clear old rows
+            events.forEach(ev => {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+            <td>${ev.date}</td>
+            <td>${ev.time}</td>
+        `;
+
+                // Importance cell with color coding
+                const importanceCell = document.createElement("td");
+                importanceCell.textContent = ev.importance;
+                if (ev.importance.toLowerCase() === "high") {
+                    importanceCell.className = "importance-high";
+                } else if (ev.importance.toLowerCase() === "medium") {
+                    importanceCell.className = "importance-medium";
+                } else {
+                    importanceCell.className = "importance-low";
+                }
+                row.appendChild(importanceCell);
+
+                row.innerHTML += `
+            <td>${ev.name}</td>
+            <td>${ev.description}</td>
+        `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderEvents(demoEvents);
+        });
+
+        document.getElementById("global-stop-btn").onclick = () => {
+            send("Stop");
+        };
+
+        setInterval(() => {
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const date = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+            document.getElementById('clock').innerText = time;
+            document.getElementById('date').innerText = date;
+        }, 1000);
+
+        function showNotification(message) {
+            const container = document.getElementById("notification-container");
+            const note = document.createElement("div");
+            note.className = "notification";
+            note.textContent = message;
+
+            container.appendChild(note);
+
+            setTimeout(() => {
+                note.remove();
+            }, 4000);
+        }
+
+        const settingsBtn = document.getElementById('settings-btn');
+        const floatingSettings = document.querySelector('.floating-settings');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const themeBtn = document.getElementById('theme-btn');
+
+        settingsBtn.onclick = () => floatingSettings.classList.toggle('active');
+        fullscreenBtn.onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
+        themeBtn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.body.setAttribute('data-theme', t); themeBtn.innerText = t === 'dark' ? '🌙' : '☀️'; };
+    </script>
+</body>
+
+</html>
